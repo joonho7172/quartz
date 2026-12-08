@@ -463,7 +463,7 @@ export async function loadQuartzConfig(
         }
         const pluginOverrides = componentRegistry.getOptionOverrides(spec.name)
         const options = { ...manifest?.defaultOptions, ...entry.options, ...pluginOverrides }
-        const instance = factory(Object.keys(options).length > 0 ? options : undefined)
+        const instance = await factory(Object.keys(options).length > 0 ? options : undefined)
         if (!instance || typeof instance !== "object") {
           console.warn(
             styleText("yellow", `⚠`) +
