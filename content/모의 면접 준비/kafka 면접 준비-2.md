@@ -97,7 +97,9 @@
 36. ★ **`acks=1`인 상태에서 producer의 멱등성이 기본으로 활성화되어 있다고 말할 수 있나요?
 	1. 아니요 멱등성이 기본으로 활성화되어 있지 않습니다. 별도의 idempotency 설정이 없기 때문에 멱등성이 보장되어 있지 않습니다.
 37. `KafkaTemplate.send()`가 반환한 시점, Future가 성공한 시점, consumer 처리가 끝난 시점은 어떻게 다른가요?
+	1. send 가 future를 통해 비동기로 반환 한 시점은 producer 가 kafka topic 이나 broker 에게 event 를 발행하고 설정한 ack 값으로 확인을 받았다는 뜻이고, consumer의 처리는 consumer 가 kafka 의 broker 나 topic에게서 event를 polling 하여 처리를 했다는 뜻으로 시점이 다릅니다.
 38. ★ **조회·검색 이벤트 발행 실패를 로그만 남기고 종료하는 이유는 무엇인가요? 유실을 허용한 설계인가요?**
+	1. 유실을 허용한 설계이긴 합니다. 조회수 관련한 consumer 에서 조회수처리를 재시도 할만큼 의미가 있는 값이 아닐 뿐 더러 검색 이벤트에서는 재시도 토픽과 정책을 고려 중입니다. 
 39. `send()`가 비동기 API인데도 요청 스레드가 `max.block.ms`만큼 대기할 수 있는 이유는 무엇인가요?
 40. producer 버퍼 8MiB, `max.block.ms` 5초, `delivery.timeout.ms` 60초를 설정한 기준과 포화 시 동작은 무엇인가요?
 
