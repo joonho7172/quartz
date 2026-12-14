@@ -917,6 +917,29 @@ export function validatePluginExternals(
   }
 }
 
+/** @internal Exported for testing only. */
+export function formatPluginTypeExports(
+  plugins: Array<{ pluginKey: string; module: string; types: string[] }>,
+): string[] {
+  const nameCount = new Map<string, number>()
+  for (const { types } of plugins) {
+    for (const name of new Set(types)) {
+      nameCount.set(name, (nameCount.get(name) ?? 0) + 1)
+    }
+  }
+
+  return plugins.flatMap(({ pluginKey, module, types }) => {
+    if (types.length === 0) return []
+    const prefix = pluginKey
+      .replace(/[^a-zA-Z0-9]+(.)/g, (_match: string, char: string) => char.toUpperCase())
+      .replace(/^./, (char) => char.toUpperCase())
+    const names = [...new Set(types)].map((name) =>
+      nameCount.get(name)! > 1 ? `${name} as ${prefix}${name}` : name,
+    )
+    return [`export type { ${names.join(", ")} } from "${module}"`]
+  })
+}
+
 export async function regeneratePluginIndex(
   options: { verbose?: boolean; npmPackages?: string[] } = {},
 ): Promise<void> {
@@ -1051,11 +1074,15 @@ export async function regeneratePluginIndex(
   lines.push(`import { componentRegistry } from "../../quartz/components/registry"`)
   lines.push("")
 
-  for (const [pluginKey, { types }] of pluginExports) {
-    if (types.length > 0) {
-      lines.push(`export type { ${types.join(", ")} } from "${importPath.get(pluginKey)}"`)
-    }
-  }
+  lines.push(
+    ...formatPluginTypeExports(
+      [...pluginExports].map(([pluginKey, { types }]) => ({
+        pluginKey,
+        module: importPath.get(pluginKey)!,
+        types,
+      })),
+    ),
+  )
 
   for (const [pluginKey, { passthrough }] of pluginExports) {
     if (passthrough.length === 0) continue
